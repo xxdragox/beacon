@@ -28,6 +28,9 @@ export interface BeaconSettings {
   // Calendar
   defaultCalendar: string;
   permanentlyHiddenCalendars: string[];
+  /** Calendars shared by the whole family: shown once in an "Everyone" band
+   *  on the dashboard instead of under one member's column. */
+  sharedCalendars: string[];
   calendarColors: Record<string, string>;
   defaultEventDuration: 30 | 60 | 120;
   notificationMinutes: 5 | 10 | 15 | 30;
@@ -92,6 +95,7 @@ function buildDefaults(): BeaconSettings {
 
     defaultCalendar: '',
     permanentlyHiddenCalendars: [],
+    sharedCalendars: [],
     calendarColors: {},
     defaultEventDuration: 60,
     notificationMinutes: 10,

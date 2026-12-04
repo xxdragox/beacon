@@ -36,6 +36,8 @@ interface DashboardViewProps {
   onWeatherClick?: () => void;
   onEventClick?: (event: CalendarEvent) => void;
   members?: FamilyMember[];
+  /** Calendar ids shown in the "Everyone" band instead of a member column. */
+  sharedCalendars?: string[];
   taskmateUsers?: TaskmateUser[];
   layout?: 'default' | 'classic' | 'compact';
   advancedDashboard?: boolean;
@@ -51,6 +53,8 @@ function renderCard(card: DashboardCard, context: DashboardCardContext) {
   return <Component key={card.id} config={card.config} context={context} />;
 }
 
+const EMPTY_IDS: string[] = [];
+
 export function DashboardView({
   events,
   weather,
@@ -62,6 +66,7 @@ export function DashboardView({
   onWeatherClick,
   onEventClick,
   members = [],
+  sharedCalendars = EMPTY_IDS,
   taskmateUsers = [],
   layout = 'default',
   advancedDashboard = false,
@@ -92,7 +97,7 @@ export function DashboardView({
     return () => clearInterval(timer);
   }, []);
 
-  const { byMember, other } = useFamilyEvents(events, members, selectedDate);
+  const { byMember, shared, other } = useFamilyEvents(events, members, selectedDate, sharedCalendars);
   const { todaysMenu, weekMenu } = useMealPlans();
   const { layout: regions, updateLayout, views, activeViewId, setActiveViewId, addView, renameView, removeView } = useDashboardLayout(layout);
 
@@ -138,6 +143,7 @@ export function DashboardView({
     selectedMemberFilter,
     toggleMemberFilter,
     byMember,
+    shared,
     other,
     selectedDate,
     isViewingToday,

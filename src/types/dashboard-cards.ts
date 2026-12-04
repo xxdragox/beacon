@@ -67,6 +67,8 @@ export interface DashboardCardContext {
   selectedMemberFilter: string | null;
   toggleMemberFilter: (memberId: string) => void;
   byMember: Map<string, CalendarEvent[]>;
+  /** The selected day's events from calendars shared by the whole family. */
+  shared: CalendarEvent[];
   other: CalendarEvent[];
   /** Day currently browsed via the topbar's day navigation (defaults to today). */
   selectedDate: Date;

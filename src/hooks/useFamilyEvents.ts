@@ -6,58 +6,81 @@ import { FamilyMember } from '../types/family';
 export interface FamilyEventsMap {
   /** Events keyed by member ID */
   byMember: Map<string, CalendarEvent[]>;
+  /** Events from calendars shared by the whole family */
+  shared: CalendarEvent[];
   /** Events with no matching family member */
   other: CalendarEvent[];
 }
 
 /**
  * Groups a given day's calendar events by family member using their
- * calendar_entity field. Unmatched events go into `other`.
+ * calendar_entity field. Events from a shared calendar go into `shared`
+ * (even when that calendar is also linked to a member). Unmatched events
+ * go into `other`.
  */
 export function useFamilyEvents(
   events: CalendarEvent[],
   members: FamilyMember[],
   referenceDate: Date = new Date(),
+  sharedCalendarIds: string[] = [],
 ): FamilyEventsMap {
-  return useMemo(() => {
-    const day = startOfDay(referenceDate);
-    const todayEvents = events.filter((e) =>
-      isSameDay(startOfDay(parseISO(e.start)), day),
-    );
+  return useMemo(
+    () => groupFamilyEvents(events, members, referenceDate, sharedCalendarIds),
+    [events, members, referenceDate, sharedCalendarIds],
+  );
+}
 
-    // Build a calendarId → memberId lookup (primary + additional calendars)
-    const calToMember = new Map<string, string>();
-    for (const m of members) {
-      if (m.calendar_entity) {
-        calToMember.set(m.calendar_entity, m.id);
-      }
-      for (const entity of m.additional_calendar_entities || []) {
-        calToMember.set(entity, m.id);
-      }
+/** Pure grouping behind useFamilyEvents. */
+export function groupFamilyEvents(
+  events: CalendarEvent[],
+  members: FamilyMember[],
+  referenceDate: Date,
+  sharedCalendarIds: string[] = [],
+): FamilyEventsMap {
+  const day = startOfDay(referenceDate);
+  const todayEvents = events.filter((e) =>
+    isSameDay(startOfDay(parseISO(e.start)), day),
+  );
+
+  // Build a calendarId → memberId lookup (primary + additional calendars)
+  const calToMember = new Map<string, string>();
+  for (const m of members) {
+    if (m.calendar_entity) {
+      calToMember.set(m.calendar_entity, m.id);
     }
-
-    const byMember = new Map<string, CalendarEvent[]>();
-    for (const m of members) {
-      byMember.set(m.id, []);
+    for (const entity of m.additional_calendar_entities || []) {
+      calToMember.set(entity, m.id);
     }
+  }
 
-    const other: CalendarEvent[] = [];
+  const byMember = new Map<string, CalendarEvent[]>();
+  for (const m of members) {
+    byMember.set(m.id, []);
+  }
 
-    for (const event of todayEvents) {
-      const memberId = calToMember.get(event.calendarId);
-      if (memberId && byMember.has(memberId)) {
-        byMember.get(memberId)!.push(event);
-      } else {
-        other.push(event);
-      }
+  const other: CalendarEvent[] = [];
+  const shared: CalendarEvent[] = [];
+  const sharedIds = new Set(sharedCalendarIds);
+
+  for (const event of todayEvents) {
+    if (sharedIds.has(event.calendarId)) {
+      shared.push(event);
+      continue;
     }
-
-    // Sort each member's events by start time
-    for (const evts of byMember.values()) {
-      evts.sort((a, b) => a.start.localeCompare(b.start));
+    const memberId = calToMember.get(event.calendarId);
+    if (memberId && byMember.has(memberId)) {
+      byMember.get(memberId)!.push(event);
+    } else {
+      other.push(event);
     }
-    other.sort((a, b) => a.start.localeCompare(b.start));
+  }
 
-    return { byMember, other };
-  }, [events, members, referenceDate]);
+  // Sort each member's events by start time
+  for (const evts of byMember.values()) {
+    evts.sort((a, b) => a.start.localeCompare(b.start));
+  }
+  other.sort((a, b) => a.start.localeCompare(b.start));
+  shared.sort((a, b) => a.start.localeCompare(b.start));
+
+  return { byMember, shared, other };
 }

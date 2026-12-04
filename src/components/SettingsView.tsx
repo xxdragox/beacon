@@ -1209,6 +1209,7 @@ export function SettingsView({
         ) : (
           calendars.map((cal, index) => {
             const isHidden = settings.permanentlyHiddenCalendars.includes(cal.id);
+            const isShared = settings.sharedCalendars.includes(cal.id);
             const customColor = settings.calendarColors[cal.id] || '';
             const resolvedColor = resolveCalendarColor(cal.id, index, {
               calendarColors: settings.calendarColors,
@@ -1252,6 +1253,21 @@ export function SettingsView({
                     <div style={{ minWidth: 0 }}>
                       <div className="settings-row-label">{cal.name}</div>
                       <div className="settings-row-sublabel">{cal.id}</div>
+                      <label
+                        className="settings-calendar-shared"
+                        title={t('settings.calendar.sharedHint')}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={isShared}
+                          onChange={(e) => {
+                            const shared = settings.sharedCalendars.filter((id) => id !== cal.id);
+                            if (e.target.checked) shared.push(cal.id);
+                            onUpdateSettings({ sharedCalendars: shared });
+                          }}
+                        />
+                        {t('settings.calendar.sharedLabel')}
+                      </label>
                     </div>
                   </div>
                   <Toggle

@@ -7,7 +7,7 @@ import { useTranslation } from '../../i18n';
 /** Per-member calendar grid (default layout's main content). */
 export function FamilyCalendarCard({ config, context }: DashboardCardProps) {
   const { t, dateLocale } = useTranslation();
-  const { members, byMember, other, todayEvents, onEventClick, selectedMemberFilter, toggleMemberFilter, isViewingToday, selectedDate } = context;
+  const { members, byMember, shared, other, todayEvents, onEventClick, selectedMemberFilter, toggleMemberFilter, isViewingToday, selectedDate } = context;
   const showOther = readBoolean(config, 'show_other', true);
   // Section title: a custom one from the card settings, else "Today's
   // Schedule" (or "Schedule · Wed, Oct 14" when paged to another day).
@@ -46,6 +46,16 @@ export function FamilyCalendarCard({ config, context }: DashboardCardProps) {
   return (
     <div className="dash-card-titled">
     {heading}
+    {shared.length > 0 && (
+      <section className="dash-everyone-band" aria-label={t('dashboard.everyone')}>
+        <span className="dash-everyone-label">{t('dashboard.everyone')}</span>
+        <div className="dash-everyone-events">
+          {shared.map((event) => (
+            <EventCard key={event.id} event={event} onClick={onEventClick} />
+          ))}
+        </div>
+      </section>
+    )}
     <div className="dash-family-grid" style={{ '--member-count': members.length } as React.CSSProperties}>
       {members.map((member) => {
         const memberEvents = byMember.get(member.id) || [];

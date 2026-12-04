@@ -270,6 +270,46 @@
   padding: 8px 0;
 }
 
+/* Events from calendars shared by the whole family, shown once in a
+   full-width band above the per-member columns. */
+.dash-everyone-band {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 2px solid var(--border-subtle);
+}
+
+.dash-everyone-label {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  padding-top: 14px;
+  flex-shrink: 0;
+}
+
+.dash-everyone-events {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  max-height: 200px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.dash-everyone-events .event-card {
+  flex: 1 1 200px;
+  max-width: 360px;
+}
+
 /* Fallback for when no members have calendars assigned */
 .dash-events-fallback {
   height: 100%;
@@ -757,6 +797,21 @@
   .dash-member-header {
     border-bottom-width: 1px;
   }
+
+  .dash-everyone-band {
+    flex-direction: column;
+    gap: 8px;
+    border-bottom-width: 1px;
+  }
+
+  .dash-everyone-label { padding-top: 0; }
+
+  .dash-everyone-events {
+    flex-direction: column;
+    max-height: none;
+  }
+
+  .dash-everyone-events .event-card { max-width: none; }
 
   .dash-sidebar {
     border-left: none;

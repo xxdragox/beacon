@@ -712,3 +712,19 @@
     width: 120px;
   }
 }
+
+/* "Shared with everyone" toggle on a connected calendar row */
+.settings-calendar-shared {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.settings-calendar-shared input {
+  margin: 0;
+  accent-color: var(--accent);
+}

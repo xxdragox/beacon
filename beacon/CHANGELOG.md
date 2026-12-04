@@ -1,3 +1,9 @@
+# [1.40.0-mc7.29](https://github.com/xxdragox/beacon/compare/v1.40.0...main) (2026-12-04)
+
+Fork changes (xxdragox/beacon):
+
+* Shared family calendars: in Settings → Calendar, tick "Shared with everyone" on a connected calendar (such as the family calendar). On the dashboard, that day's events from it show once in an "Everyone" band across the top of the per-member columns, instead of under one person's column. This applies even when the calendar is also linked to a family member. On phones the band stacks its events like a column.
+
 # [1.40.0-mc7.28](https://github.com/xxdragox/beacon/compare/v1.40.0...main) (2026-11-10)
 
 Fork changes (xxdragox/beacon):
